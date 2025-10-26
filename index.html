@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tokyo Stil Yolculuğu — Japonya Macerası v4.3</title>
+<style>
+  :root{
+    --bg:#fffafb; --ink:#1b1b1b; --muted:#6f6f6f;
+    --card:#ffffff; --line:#eedee6;
+    --accent:#ff5a98; --accent-2:#ffe3ef;
+    --ok:#2fbf71; --warn:#f3a324; --info:#4c8bf5;
+    --r:18px; --shadow:0 14px 36px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:Inter, ui-rounded, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(60px 60px at 8% 6%, rgba(255,182,193,.35), transparent 60%),
+      radial-gradient(60px 60px at 94% 8%, rgba(255,182,193,.28), transparent 60%),
+      radial-gradient(80px 80px at 6% 96%, rgba(255,182,193,.28), transparent 60%),
+      linear-gradient(180deg,#fff1f7,#fffafb 1200px);
+    color:var(--ink);
+  }
+  /* Sakura kozmetik */
+  .sakura:before,.sakura:after{
+    content:""; position:fixed; z-index:-1; opacity:.55; filter:blur(.4px);
+    width:160px;height:160px;top:18px;left:18px;
+    background:
+      radial-gradient(circle at 30% 40%, #ff9bbd 42%, transparent 43%) 0 0/80px 80px no-repeat,
+      radial-gradient(circle at 70% 40%, #ff9bbd 42%, transparent 43%) 0 0/80px 80px no-repeat,
+      radial-gradient(90px 90px at 50% 62%, #ff9bbd 42%, transparent 43%);
+    transform:rotate(45deg);
+  }
+  .sakura:after{ left:auto; right:18px; top:auto; bottom:18px; transform:rotate(-35deg) scale(.9); opacity:.45; }
+  a{color:inherit;text-decoration:none}
+
+  /* Top bar + tabs */
+  header{position:sticky;top:0;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);z-index:10}
+  .wrap{max-width:1200px;margin:0 auto;padding:20px}
+  h1{margin:0 0 4px;font-size:28px;letter-spacing:.2px}
+  .sub{color:var(--muted);font-size:14px}
+  .tabs{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .tab{padding:14px 20px;border-radius:14px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:900;font-size:15px}
+  .tab.active{background:var(--accent-2);border-color:#ffc9df}
+
+  /* Cards / layout */
+  main .wrap{padding-top:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin:16px 0}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:#fff;font-weight:900}
+  .btn{border:0;background:var(--accent);color:#fff;font-weight:900;border-radius:14px;padding:14px 20px;cursor:pointer;
+       font-size:16px;box-shadow:0 10px 24px rgba(255,90,152,.25);letter-spacing:.2px;transition:transform .05s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#fff;border:2px dashed var(--line);color:var(--ink);box-shadow:none}
+  .btn.secondary{background:#fff;border:2px solid var(--line);color:var(--ink);box-shadow:none}
+  .btn.sm{padding:10px 14px;border-radius:12px;font-size:14px}
+  .muted{color:var(--muted);font-size:12px}
+  .progress{height:12px;background:#f4e0ea;border-radius:999px;overflow:hidden;min-width:200px}
+  .progress>div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#ffa6be)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  .toast{position:fixed;bottom:16px;right:16px;background:#111;color:#fff;padding:12px 14px;border-radius:12px;opacity:0;transform:translateY(6px);transition:.25s;z-index:99}
+  .toast.show{opacity:1;transform:translateY(0)}
+
+  /* Home Quests inline */
+  .qCard{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+
+  /* Map */
+  .mapWrap{display:grid;grid-template-columns: 480px 1fr;gap:16px}
+  .mapCanvas svg{width:100%;height:560px;display:block;background:#fff;border:1px solid var(--line);border-radius:14px}
+  .island{fill:#ffe3ef;stroke:#ffb6cc;stroke-width:1.4}
+  .marker{fill:#ff7fae;cursor:pointer;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+  .cityCard{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+  .listcol{display:flex;flex-direction:column;gap:6px}
+  .li{display:flex;align-items:flex-start;gap:8px}
+
+  /* Items (eski kombin için görünmez meta) */
+  .filters{display:flex;gap:10px;flex-wrap:wrap}
+  .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+  .itm{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;display:flex;gap:10px;align-items:center}
+  .thumb{width:48px;height:48px;border-radius:12px;background:#fff7fb;border:1px solid #f2dbe6;display:flex;align-items:center;justify-content:center;font-size:24px}
+  .meta{display:none}
+  .slot{min-height:60px;border:2px dashed #f0b7cd;border-radius:12px;padding:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:#fff;border:1px solid #eadbe2;padding:7px 9px;border-radius:10px;font-size:12px;display:flex;gap:6px;align-items:center}
+  .chip .x{cursor:pointer;opacity:.7}
+  .tag{display:none}
+  .tag.pink{display:none}
+
+  /* Profile */
+  .profileGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .statBig{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+
+  /* --- Kombin Flashcard (yeni) --- */
+/* --- Kombin Flashcard --- */
+.flash-arena{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.flash-card{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;background:#fff}
+.flash-card img{display:block;width:100%;height:520px;object-fit:cover}
+.flash-card .lbl{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.55);color:#fff;padding:6px 10px;border-radius:10px;font-weight:800}
+.flash-card.win{outline:4px solid #86d993}
+.flash-card.lose{filter:grayscale(.9);opacity:.85}
+.flash-champ{display:grid;gap:12px}
+.flash-champ img{width:100%;max-height:560px;object-fit:cover;border-radius:16px;border:1px solid var(--line)}
+@media (max-width:900px){ .flash-arena{grid-template-columns:1fr} .flash-card img{height:380px} }
+
+</style>
+</head>
+<body class="sakura">
+<header>
+  <div class="wrap">
+    <h1>🌸 Tokyo Stil Yolculuğu — Japonya Macerası</h1>
+    <div class="sub">şehirleri keşfet • bilgi & mini-quiz • kombin yap • puan topla</div>
+    <div id="stats" class="row" style="margin:10px 0 6px"></div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="home">Ana Sayfa</button>
+      <button class="tab" data-view="map">Japonya Haritası</button>
+      <button class="tab" data-view="wardrobe">Kombin</button>
+      <button class="tab" data-view="profile">Profil</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- ANA SAYFA -->
+    <section id="view-home" class="card">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">Bugüne Hızlı Bakış</h3>
+        <div class="row">
+          <button id="btnLove" class="btn sm">💞 İlişki Testi</button>
+          <button id="btnBusy" class="btn sm secondary">Bugün az vaktim var</button>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="cityCard">
+          <b>Günün İpucu (Moda)</b>
+          <div class="divider"></div>
+          <div class="muted">“2 renk” kuralıyla risksiz şıklık. Aksesuarı kontrast renkten seç.</div>
+        </div>
+        <div class="cityCard">
+          <b>Günün İpucu (Japonya)</b>
+          <div class="divider"></div>
+          <div class="muted">Shibuya Crossing ışıklarında akşam üstü yürüyüşü ✨</div>
+        </div>
+        <div class="cityCard">
+          <b>Hızlı Ödül</b>
+          <div class="divider"></div>
+          <div class="row">
+            <button id="btnDailyClaim" class="btn">Günlük Çay 🍵</button>
+            <span class="muted">+15 XP • ¥20 • 🌸1</span>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <div><b>Mini hedefler:</b></div>
+        <span class="pill">🎴 Şehir Pulu: <span id="statStamps">0</span>/30</span>
+        <span class="pill">🧭 Gezgin Puanı: <span id="statTravel">0</span></span>
+      </div>
+      <div class="divider"></div>
+      <h3 style="margin:4px 0 8px">🎯 Günlük Görevler</h3>
+      <div id="homeQuests" class="grid-3"></div>
+    </section>
+
+    <!-- HARİTA -->
+    <section id="view-map" class="card" style="display:none">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">Japonya Haritası</h3>
+        <div class="muted">Şehir seç → bilgi kartları → mini-quiz (10 soru) → puan/rozet</div>
+      </div>
+      <div class="mapWrap">
+        <div class="mapCanvas">
+          <!-- Basitleştirilmiş adalar + işaretçiler -->
+          <svg viewBox="0 0 400 800" aria-label="Japan map">
+            <defs>
+              <filter id="glow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <!-- Hokkaido -->
+            <path class="island" d="M250 100 l 40 20 -6 22 16 10 -28 18 -20 -10 -10 14 -24 -12 6 -18 -12 -16 38 -28z" filter="url(#glow)"/>
+            <!-- Honshu -->
+            <path class="island" d="M210 170 l 30 40 -20 22 26 20 -12 26 24 20 -16 16 16 22 -12 16 18 18 -14 14 10 16 -24 18 12 30 -18 14 14 18 -18 28 -26 12 -16 28 -22 8 -12 30 -30 14 -16 26 -26 22"
+                  filter="url(#glow)"/>
+            <!-- Kyushu -->
+            <path class="island" d="M120 560 l 26 12 -10 18 14 10 -18 22 -22 -8 -10 16 -18 -10 6 -20 -12 -12 30 -28z" filter="url(#glow)"/>
+            <!-- Okinawa -->
+            <circle class="island" cx="330" cy="700" r="8"/>
+
+            <!-- Şehir işaretçileri -->
+            <g font-size="11">
+              <circle class="marker" cx="260" cy="220" r="7" data-city="sapporo"/><text x="272" y="224">Sapporo</text>
+              <circle class="marker" cx="250" cy="310" r="7" data-city="sendai"/><text x="262" y="314">Sendai</text>
+              <circle class="marker" cx="235" cy="350" r="7" data-city="tokyo"/><text x="247" y="354">Tokyo</text>
+              <circle class="marker" cx="220" cy="360" r="6" data-city="yokohama"/><text x="232" y="364">Yokohama</text>
+              <circle class="marker" cx="180" cy="420" r="7" data-city="nagoya"/><text x="192" y="424">Nagoya</text>
+              <circle class="marker" cx="160" cy="470" r="7" data-city="kyoto"/><text x="172" y="474">Kyoto</text>
+              <circle class="marker" cx="150" cy="490" r="7" data-city="osaka"/><text x="162" y="494">Osaka</text>
+              <circle class="marker" cx="138" cy="505" r="6" data-city="kobe"/><text x="150" y="509">Kobe</text>
+              <circle class="marker" cx="118" cy="560" r="7" data-city="fukuoka"/><text x="130" y="564">Fukuoka</text>
+              <circle class="marker" cx="108" cy="590" r="6" data-city="nagasaki"/><text x="120" y="594">Nagasaki</text>
+              <circle class="marker" cx="130" cy="540" r="6" data-city="hiroshima"/><text x="142" y="544">Hiroshima</text>
+              <circle class="marker" cx="330" cy="700" r="6" data-city="okinawa"/><text x="342" y="704">Okinawa</text>
+              <circle class="marker" cx="245" cy="365" r="5" data-city="chiba"/><text x="257" y="369">Chiba</text>
+              <circle class="marker" cx="155" cy="360" r="5" data-city="nara"/><text x="167" y="364">Nara</text>
+              <circle class="marker" cx="150" cy="380" r="5" data-city="shiga"/><text x="162" y="384">Shiga</text>
+            </g>
+          </svg>
+          <div class="divider"></div>
+          <div id="cityButtons" class="row"></div>
+        </div>
+        <div id="cityPanel" class="card" style="margin:0">
+          <!-- Şehir bilgi/quiz burada değişecek -->
+        </div>
+      </div>
+    </section>
+
+    <!-- KOMBİN: FLASHCARD TURNUVA (Sadece bu bölüm yenilendi) -->
+    <section id="view-wardrobe" class="card" style="display:none">
+        <div class="row" style="justify-content:space-between">
+          <h3 style="margin:0">Kombin Flashcard Turnuvası</h3>
+          <div class="row">
+            <button id="flashRestart" class="btn sm secondary">Yeniden Başlat</button>
+          </div>
+        </div>
+      
+        <div class="row" style="justify-content:space-between;margin-top:8px">
+          <div style="flex:1">
+            <div class="muted">Seçtiğin fotoğraf kalır, yanına sıradaki rakip gelir…</div>
+            <div class="progress" aria-label="İlerleme"><div id="flashProg" style="width:0%"></div></div>
+            <div class="muted"><span id="flashDone">0</span>/<span id="flashTotal">19</span> eşleşme</div>
+          </div>
+          <span class="pill">🏆 Şampiyon: <span id="flashChampName">—</span></span>
+        </div>
+      
+        <div id="flashArena" class="flash-arena" style="margin-top:12px"></div>
+      
+        <div id="flashChampion" class="flash-champ" style="display:none;margin-top:16px">
+          <b>Şampiyon Kombin</b>
+          <img id="flashChampImg" alt="Şampiyon kombin">
+          <div class="row">
+            <button id="flashClaim" class="btn">Ödülü Topla</button>
+            <span class="muted">+80 XP • ¥30 • 🌸1 • 🧭5</span>
+          </div>
+        </div>
+      </section>
+      
+
+    <!-- PROFİL -->
+    <section id="view-profile" class="card" style="display:none">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">Profil & Koleksiyonlar</h3>
+        <div class="row">
+          <button id="btnGift" class="btn sm ghost">Sürpriz Görev</button>
+          <button id="btnReset" class="btn sm ghost">Sıfırla</button>
+        </div>
+      </div>
+      <div class="profileGrid">
+        <div class="statBig">
+          <div style="font-size:28px">👤</div>
+          <div>
+            <div><b id="nick">Gezgin</b></div>
+            <div class="muted">Profilini kişiselleştir</div>
+          </div>
+          <button id="btnNick" class="btn sm secondary" style="margin-left:auto">Düzenle</button>
+        </div>
+        <div class="statBig">
+          <div style="font-size:28px">🏅</div>
+          <div>
+            <div><b>Rozetler</b></div>
+            <div class="muted" id="badgeCount">0 rozet</div>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin:10px 0 10px">
+        <span class="pill">🎴 Şehir Pulları: <span id="pillsStamps">0</span></span>
+        <span class="pill">🧭 Gezgin Puanı: <span id="pillsTravel">0</span></span>
+        <span class="pill">👗 Kombin Ustalık: <span id="pillsFashion">0</span></span>
+      </div>
+      <div class="divider"></div>
+      <b>Koleksiyonlar</b>
+      <div class="collect" id="collectibles"></div>
+    </section>
+
+  </div>
+</main>
+
+<!-- İlişki Testi Modal -->
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:100}
+.modal.show{display:flex}
+.modal .box{width:min(860px,92vw);max-height:86vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+.qrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+.qrow b{display:block;margin-bottom:6px}
+.opt{display:flex;gap:8px;flex-wrap:wrap}
+.opt label{border:1px solid var(--line);border-radius:999px;padding:6px 10px;cursor:pointer}
+.resBadge{display:inline-block;margin:6px 6px 0 0;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:#fff}
+</style>
+<div id="loveModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="loveTitle">
+  <div class="box">
+    <div class="row" style="justify-content:space-between">
+      <h3 id="loveTitle" style="margin:0">💞 İlişki Testi — 20 Soru</h3>
+      <button id="loveClose" class="btn sm secondary">Kapat</button>
+    </div>
+    <div class="muted">Mustafa Çıracı için kişiselleştirilmiş — yay burcu esintili; cevapla, sonucunu ve yorumunu al.</div>
+    <div class="divider"></div>
+    <div id="loveQuestions"></div>
+    <div class="divider"></div>
+    <div class="row" style="justify-content:space-between">
+      <div class="muted" id="loveProgress">0/20</div>
+      <button id="loveSubmit" class="btn">Sonucu Göster</button>
+    </div>
+    <div id="loveResult" style="display:none;margin-top:12px" class="cityCard"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===================== STATE ===================== */
+const LS="tsj_v43";
+const defaultState={
+  user:{level:1,xp:0,yen:0,sakura:0,streak:0,last:null,rain:2,nick:"Gezgin"},
+  stamps:0, travel:0, fashion:0,
+  pins:[], badges:[], quiz:{}, outfit:[], quests:{seed:null,done:{}},
+  collectibles:[], colors:{},
+  cities:[
+    C("tokyo","Tokyo","Lv1",
+      ["Neyi ünlü","Teknoloji, moda, Shibuya, Harajuku"],
+      ["Ne yenir","🍣 Sushi • 🍜 Ramen • 🍡 Wagashi"],
+      ["Neresi gezilir","⛩️ Senso-ji\n🌳 Meiji Jingu\n🦖 Akihabara"]
+    ,1,[
+      {q:"Shibuya hangi özelliğiyle ünlü?", a:["Kavşak","Plaj","Kayak"], c:0},
+      {q:"Harajuku tarzı daha çok…", a:["Kawaii","Business","Gothic"], c:0},
+      {q:"Tokyo'da ünlü tapınak?", a:["Meiji Jingu","Itsukushima","Kiyomizu"], c:0},
+      {q:"Akihabara daha çok neyle bilinir?", a:["Elektronik/Anime","Kayak","Sörf"], c:0},
+      {q:"Tokyo'nun simge kulesi?", a:["Tokyo Tower","Skytree değil","Eiffel"], c:0},
+      {q:"Ulaşım kartı adı?", a:["Suica/PASMO","Oyster","Octopus"], c:0},
+      {q:"Ueno Park baharıyla…", a:["Sakura","Lale","Kaktüs"], c:0},
+      {q:"Toyosu ile ünlü şey?", a:["Balık pazarı","Çiçek pazarı","Oyun salonu"], c:0},
+      {q:"TeamLab nedir?", a:["Dijital sanat","Futbol","Market"], c:0},
+      {q:"Ginza stili?", a:["Minimal/Şık","Dağcı","Bohem"], c:0}
+    ]),
+    C("kyoto","Kyoto","Lv2",
+      ["Neyi ünlü","Tarihi tapınaklar, çay seremonisi, kimono"],
+      ["Ne yenir","🍵 Matcha tatlıları • 🍱 Kaiseki"],
+      ["Neresi gezilir","⛩️ Fushimi Inari\n🛕 Kiyomizu-dera\n🎋 Arashiyama"]
+    ,2,[
+      {q:"Binlerce torii kapılı tapınak?", a:["Fushimi Inari","Senso-ji","Todai-ji"], c:0},
+      {q:"Gion semtiyle ünlü kültür?", a:["Maiko/Geiko","Sumo","Ninja"], c:0},
+      {q:"Bambu ormanı nerede?", a:["Arashiyama","Harajuku","Nikko"], c:0},
+      {q:"Kyoto içeceği:", a:["Matcha","Sake","Kola"], c:0},
+      {q:"Geleneksel kıyafet:", a:["Kimono","Hakama","Jersey"], c:0}
+    ]),
+    C("osaka","Osaka","Lv2",
+      ["Neyi ünlü","Sokak lezzetleri, eğlence"],
+      ["Ne yenir","🐙 Takoyaki • 🥞 Okonomiyaki"],
+      ["Neresi gezilir","🌃 Dotonbori\n🏯 Osaka Kalesi\n🎢 USJ"]
+    ,2,[
+      {q:"Takoyaki ana malzemesi?", a:["Ahtapot","Somon","Tofu"], c:0},
+      {q:"Ünlü tabelalı bölge:", a:["Dotonbori","Gion","Harajuku"], c:0},
+      {q:"Kale nerede?", a:["Osaka","Kyoto","Nara"], c:0},
+      {q:"Okonomiyaki tipi:", a:["Tuzlu pancake","Sashimi","Tatlı"], c:0},
+      {q:"Kansai üçlüsü?", a:["Osaka-Kobe-Kyoto","Tokyo-Chiba","Sapporo-Otaru"], c:0}
+    ]),
+    C("sapporo","Sapporo","Lv3",
+      ["Neyi ünlü","Kış festivali, kar, bira"],
+      ["Ne yenir","🍜 Miso ramen • 🦀 Deniz ürünleri"],
+      ["Neresi gezilir","🏞️ Odori Park\n🍺 Bira Müzesi"]
+    ,3,[
+      {q:"Sapporo festivali?", a:["Kış Kar Festivali","Sakura Festivali","Ateş"], c:0},
+      {q:"Ramen tipi?", a:["Miso","Shio","Tonkotsu"], c:0},
+      {q:"Ada?", a:["Hokkaido","Honshu","Kyushu"], c:0}
+    ]),
+    C("fukuoka","Fukuoka","Lv3",
+      ["Neyi ünlü","Yatai sokak tezgahları"],
+      ["Ne yenir","🍜 Tonkotsu ramen"],
+      ["Neresi gezilir","🛍️ Canal City\n🌿 Ohori Park"]
+    ,3,[
+      {q:"Yatai nedir?", a:["Sokak tezgahı","Çarşı","Taksi"], c:0},
+      {q:"Ramen tipi?", a:["Tonkotsu","Shoyu","Miso"], c:0},
+      {q:"Ohori Park?", a:["Fukuoka","Sapporo","Naha"], c:0}
+    ]),
+    C("okinawa","Okinawa","Lv4",
+      ["Neyi ünlü","Plajlar, Ryukyu kültürü"],
+      ["Ne yenir","🥬 Goya champuru • 🍠 Beni-imo"],
+      ["Neresi gezilir","🏯 Shurijo\n🏝️ Kerama Adaları"]
+    ,4,[
+      {q:"Kültür?", a:["Ryukyu","Ainu","Yamato"], c:0},
+      {q:"Plaj destinasyonu?", a:["Kerama","Nikko","Kamakura"], c:0},
+      {q:"Beni-imo?", a:["Mor tatlı patates","Yosun","Udon"], c:0}
+    ])
+  ],
+  items:[
+    I("t1","Oversize Kazak","top",["kawaii","cozy"],["pembe","beyaz","bej","lila","şeftali","mint"],"🧶"),
+    I("t2","Beyaz Gömlek","top",["minimal"],["beyaz","bej","gri"],"👔"),
+    I("t3","Graphic Tee","top",["street"],["siyah","beyaz","kırmızı","turuncu","mavi"],"👕"),
+    I("t4","İpek Bluz","top",["minimal","lux"],["bej","pembe","lacivert"],"👚"),
+    I("t6","Kapüşonlu Sweat","top",["street","kawaii"],["mor","mavi","yeşil","turkuaz","gri"],"🧥"),
+    I("b1","Pileli Etek","bottom",["kawaii"],["pembe","beyaz","lila","mint"],"👗"),
+    I("b2","Mom Jean","bottom",["street"],["mavi","gri","lacivert"],"👖"),
+    I("b3","Saten Midi Etek","bottom",["minimal"],["bej","şeftali","beyaz"],"🩳"),
+    I("b4","Geniş Paça Pantolon","bottom",["minimal"],["siyah","gri","lacivert"],"🩳"),
+    I("o1","Trençkot","outer",["minimal"],["bej","siyah","kahverengi"],"🧥"),
+    I("o2","Bomber Ceket","outer",["street"],["siyah","yeşil","gri"],"🧥"),
+    I("o5","Denim Ceket","outer",["street","vintage"],["mavi","lacivert","gri"],"🧥"),
+    I("s1","Platform Sneaker","shoes",["street","kawaii"],["beyaz","pembe","mavi","turkuaz"],"👟"),
+    I("s2","Loafer","shoes",["minimal","vintage"],["siyah","kahverengi"],"👞"),
+    I("s3","Mary Jane","shoes",["kawaii","vintage"],["siyah","kırmızı"],"👠"),
+    I("a1","Pembe Kurdele","acc",["kawaii"],["pembe","lila"],"🎀"),
+    I("a2","Minimal Saat","acc",["minimal"],["gümüş","altın"],"⌚"),
+    I("a4","Sakura Kolye","acc",["kawaii"],["altın","gümüş"],"💮"),
+    I("a5","Vintage Çanta","acc",["vintage"],["kahverengi","bordo"],"👜"),
+    I("g1","Obi Kemer","acc",["traditional"],["kırmızı","altın"],"🧣"),
+    I("s5","Chelsea Bot","shoes",["street","minimal"],["siyah","kahverengi"],"🥾")
+  ]
+};
+function I(id,name,cat,style,colors,emoji){return {id,name,cat,style,colors,emoji};}
+function C(id,name,gate,about,food,see,unlockLevel,quiz){return {id,name,gate,about,food,see,unlockLevel,quiz};}
+let S = load();
+function load(){ try{ return JSON.parse(localStorage.getItem(LS))||structuredClone(defaultState);}catch(e){return structuredClone(defaultState);} }
+function save(){ localStorage.setItem(LS, JSON.stringify(S)); }
+
+/* ===================== HELPERS ===================== */
+const $=sel=>document.querySelector(sel);
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+function cap(l){ return 420 + (l-1)*140; }
+function addXP(n){ S.user.xp+=n; while(S.user.xp>=cap(S.user.level)){ S.user.xp-=cap(S.user.level); S.user.level++; earn("level","Seviye Ustası"); toast("Seviye atladın! 🎉"); } save(); renderStats(); }
+function addCur(y=0,s=0){ S.user.yen+=y; S.user.sakura+=s; save(); renderStats(); }
+function addTravel(n=0){ S.travel+=n; save(); renderStats(); }
+function addStamps(n=0){ S.stamps+=n; save(); renderStats(); }
+function addFashion(n=0){ S.fashion+=n; save(); renderStats(); }
+function earn(key,title){ if(S.badges.find(b=>b.key===key)) return; S.badges.push({key,title,at:Date.now()}); save(); renderProfileHead(); }
+
+/* ===================== HEADER ===================== */
+function renderStats(){
+  const pct=Math.round((S.user.xp/cap(S.user.level))*100);
+  $("#stats").innerHTML=`
+    <span class="pill">Lv ${S.user.level}</span>
+    <span class="pill">XP ${S.user.xp}/${cap(S.user.level)} <span style="display:inline-block;min-width:200px;margin-left:10px" class="progress"><div style="width:${pct}%"></div></span></span>
+    <span class="pill">¥ ${S.user.yen}</span>
+    <span class="pill">🌸 ${S.user.sakura}</span>
+    <span class="pill">🎴 ${S.stamps}</span>
+    <span class="pill">🧭 ${S.travel}</span>
+  `;
+  $("#statStamps") && ($("#statStamps").textContent=S.stamps);
+  $("#statTravel") && ($("#statTravel").textContent=S.travel);
+  $("#pillsStamps") && ($("#pillsStamps").textContent=S.stamps);
+  $("#pillsTravel") && ($("#pillsTravel").textContent=S.travel);
+  $("#pillsFashion") && ($("#pillsFashion").textContent=S.fashion);
+  $("#badgeCount") && ($("#badgeCount").textContent = (S.badges||[]).length + " rozet");
+}
+
+/* ===================== NAV ===================== */
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    const view=t.dataset.view;
+    document.querySelectorAll("[id^=view-]").forEach(v=>v.style.display="none");
+    $("#view-"+view).style.display="";
+    if(view==="map") renderMap();
+    if(view==="profile") renderCollectibles();
+    if(view==="wardrobe") flashStart(true); // << YENİ: kombinde flashcard başlat
+  }
+});
+
+/* ===================== HOME ===================== */
+$("#btnBusy").onclick=()=>{
+  if(S.user.rain<=0){ toast("☔ Yağmur biletin kalmadı."); return; }
+  S.user.rain--; addXP(35); addCur(30,1); addTravel(6);
+  earn("soft","Nazik Gün"); toast("Mikro görev: +XP +¥ +🌸 +🧭");
+};
+let claimedToday=false;
+$("#btnDailyClaim").onclick=()=>{
+  if(claimedToday){ toast("Bugün alındı."); return; }
+  claimedToday=true; addXP(15); addCur(20,1); addTravel(3);
+  toast("Günlük çay: +15 XP • ¥20 • 🌸1 • 🧭3");
+};
+
+/* ==== Günlük görevleri ana sayfada renderle ==== */
+const POOL=[
+  {id:"q_pin",  title:"1 ilham pinle", xp:25, yen:40, sak:0, type:"pin"},
+  {id:"q_out3", title:"3 parçalık kombin", xp:30, yen:40, sak:0, type:"out3"},
+  {id:"q_two",  title:"Sadece 2 renk kullan", xp:50, yen:60, sak:1, type:"two"},
+  {id:"q_snk",  title:"Sneaker içeren görünüm", xp:40, yen:50, sak:0, type:"snk"},
+  {id:"q_city", title:"Bir şehir quiz’ini bitir", xp:40, yen:50, sak:0, type:"city"}
+];
+function LCG(s){ let t=s%2147483647; if(t<=0)t+=2147483646; return ()=> (t=t*16807%2147483647)/2147483647; }
+function seedToday(){
+  const t=(new Date()).toISOString().slice(0,10);
+  if(S.quests.seed===t) return;
+  const r = LCG(parseInt(t.replace(/-/g,'')));
+  const arr=[...POOL]; const pick=[];
+  for(let i=0;i<3;i++){ pick.push(arr.splice(Math.floor(r()*arr.length),1)[0]); }
+  S.quests.list=pick; S.quests.seed=t; S.quests.done={}; save();
+}
+function renderHomeQuests(){
+  seedToday();
+  const root=$("#homeQuests"); root.innerHTML="";
+  (S.quests.list||[]).forEach(q=>{
+    const d=!!S.quests.done[q.id];
+    const el=document.createElement("div"); el.className="qCard";
+    el.innerHTML=`<b>${q.title}</b>
+      <div class="muted">Ödül: +${q.xp} XP • ¥${q.yen}${q.sak?` • 🌸${q.sak}`:""}</div>
+      <div class="row" style="margin-top:6px"><button class="btn sm ${d?"secondary":""}" ${d?"disabled":""}>${d?"✔️ Tamam":"Tamamla"}</button></div>`;
+    el.querySelector("button").onclick=()=>{
+      if(!validate(q.type)){ toast("Önce ilgili bölümü tamamla."); return; }
+      S.quests.done[q.id]=true; addXP(q.xp); addCur(q.yen,q.sak||0); addTravel(4);
+      if(q.id==="q_city") addStamps(1);
+      save(); renderHomeQuests();
+    };
+    root.appendChild(el);
+  });
+}
+function validate(type){
+  if(type==="pin") return S.pins.length>=1;
+  if(type==="out3") return !!S.flash?.champion;                 // << kombin görevi artık şampiyon ile de tamam
+  if(type==="two"){ const cols = new Set(S.outfit.map(id=>S.colors[id]||"")); return cols.size===2 && S.outfit.length>=3; }
+  if(type==="snk") return S.outfit.some(id=>id==="s1");
+  if(type==="city"){ return S.cities.some(c => (S.quiz["city_"+c.id+"_score"]||0) >= Math.min(10,(c.quiz||[]).length)); }
+  return false;
+}
+
+/* ===================== MAP / CITIES ===================== */
+function renderMap(){
+  const btns=$("#cityButtons"); btns.innerHTML="";
+  document.querySelectorAll("circle.marker").forEach(m=>{
+    m.onclick = () => openCity(m.dataset.city);
+  });
+  S.cities.forEach(c=>{
+    const locked=S.user.level < c.unlockLevel;
+    const b=document.createElement("button"); b.className="btn sm "+(locked?"secondary":"");
+    b.textContent = (locked?`🔒 ${c.name} (${c.gate})`:`🧭 ${c.name}`);
+    b.disabled=locked;
+    b.onclick=()=>openCity(c.id);
+    btns.appendChild(b);
+  });
+  const first = S.cities.find(c=>S.user.level>=c.unlockLevel);
+  if(first) openCity(first.id);
+}
+function iconLine(text){
+  return '<div class="listcol">'+text.split('\n').map(s=>`<div class="li"><span>•</span><span>${s}</span></div>`).join("")+'</div>';
+}
+function openCity(id){
+  const c=S.cities.find(x=>x.id===id);
+  const panel=$("#cityPanel");
+  const locked=S.user.level < c.unlockLevel;
+  if(locked){
+    panel.innerHTML=`<div class="cityCard"><b>${c.name}</b><div class="muted">Bu şehir ${c.gate} (Lv${c.unlockLevel}) ile açılır.</div></div>`;
+    return;
+  }
+  panel.innerHTML = `
+    <div class="cityCard">
+      <div class="row" style="justify-content:space-between">
+        <b>${c.name}</b>
+        <span class="pill">Seviye Kapısı: ${c.gate}</span>
+      </div>
+      <div class="divider"></div>
+      <div class="grid-3">
+        <div><b>${c.about[0]} 🎌</b>${iconLine(c.about[1])}</div>
+        <div><b>${c.food[0]} 🍽️</b>${iconLine(c.food[1])}</div>
+        <div><b>${c.see[0]} 🗺️</b>${iconLine(c.see[1])}</div>
+      </div>
+      <div class="divider"></div>
+      <b>Mini-Quiz (10'a kadar)</b>
+      <div id="cityQuiz"></div>
+      <div class="divider"></div>
+      <div class="row">
+        <button id="btnCityClaim" class="btn sm">Şehir Puanını Topla</button>
+        <span class="muted">Doğrular +XP • 🎴 Pulu • 🧭 Puan • bazen 🌸</span>
+      </div>
+    </div>
+  `;
+  renderCityQuiz(c);
+  $("#btnCityClaim").onclick=()=>{
+    const key="city_"+c.id+"_claimed";
+    if(S.quiz[key]){ toast("Bu şehrin bugünkü ödülü alınmış."); return; }
+    const correct = (S.quiz["city_"+c.id+"_score"]||0);
+    const total = (c.quiz||[]).length;
+    const xp=10+correct*10, yen=10+correct*5, sak = correct===total?1:0, travel=5+correct*3, stamp=(correct>=Math.min(10,total)?1:(correct>=Math.ceil(total*0.6)?1:0));
+    addXP(xp); addCur(yen,sak); addTravel(travel);
+    if(stamp){ addStamps(1); S.collectibles.push({type:"stamp", city:c.name, at:Date.now()}); }
+    S.quiz[key]=true; save();
+    toast(`Toplandı: +${xp} XP • ¥${yen} • 🧭${travel}${sak?` • 🌸${sak}`:""}${stamp?" • 🎴1":""}`);
+  };
+}
+function renderCityQuiz(city){
+  const root=$("#cityQuiz"); root.innerHTML="";
+  const list=(city.quiz||[]).slice(0,10);
+  list.forEach((row,idx)=>{
+    const box=document.createElement("div"); box.className="card"; box.style.margin="8px 0"; box.style.padding="10px";
+    box.innerHTML=`<div><b>${idx+1}. ${row.q}</b></div>
+      <div class="row" style="margin-top:6px">${row.a.map((t,i)=>`<button class="btn sm secondary" data-i="${i}">${t}</button>`).join("")}</div>`;
+    box.querySelectorAll("button").forEach(btn=>{
+      btn.onclick=()=>{
+        const i=parseInt(btn.dataset.i,10);
+        if(btn.dataset.locked) return;
+        if(i===row.c){ btn.classList.remove("secondary"); btn.textContent="Doğru ✓"; addXP(5); }
+        else { btn.textContent="Tekrar dene"; }
+        box.querySelectorAll("button").forEach(b=>{b.disabled=true;b.dataset.locked=true;});
+        S.quiz["city_"+city.id+"_score"] = (S.quiz["city_"+city.id+"_score"]||0)+ (i===row.c?1:0);
+        save();
+      };
+    });
+    root.appendChild(box);
+  });
+}
+
+/* ===================== (Eski) WARDROBE Mantığı (gizli) ===================== */
+const COLOR_MAP={
+  pembe:"#ffc0cb", beyaz:"#ffffff", bej:"#f0e6dc", siyah:"#1f1f1f", mavi:"#6aa7ff", kırmızı:"#e74c3c",
+  yeşil:"#2fa86a", gümüş:"#c0c0c0", altın:"#d4af37", mor:"#9b59b6", kahverengi:"#8b5e3c",
+  lacivert:"#1f2f6a", turuncu:"#ff8f3c", sarı:"#ffd54f", mint:"#a7f0c1", turkuaz:"#40e0d0",
+  lila:"#c8a2ff", şeftali:"#ffc299", bordo:"#7b1e2b", gri:"#bdbdbd"
+};
+function renderItems(){ /* artık kullanılmıyor ama kalsın */ }
+function addItem(){} function removeItem(){} function renderSlot(){} function openColorPicker(){} function colorToCss(c){return COLOR_MAP[c]||"#ddd";}
+function syncAvatar(){}
+
+/* ===================== PROFILE ===================== */
+function renderProfileHead(){ $("#nick") && ($("#nick").textContent = S.user.nick||"Gezgin"); $("#badgeCount") && ($("#badgeCount").textContent=(S.badges||[]).length+" rozet"); }
+function renderCollectibles(){
+  renderProfileHead();
+  const root=$("#collectibles"); root.innerHTML="";
+  if(S.collectibles.length===0){ root.innerHTML='<span class="muted">Henüz koleksiyon yok. Şehir quiz’leriyle 🎴 pul kazan.</span>'; return; }
+  S.collectibles.slice().reverse().forEach(col=>{
+    const el=document.createElement("div"); el.className="c ";
+    el.style.border="1px solid var(--line)"; el.style.borderRadius="10px"; el.style.padding="8px"; el.style.margin="6px 6px 0 0"; el.style.display="inline-block";
+    el.textContent = (col.type==="stamp"?`🎴 ${col.city} Pulu`:`🏅 ${col.title||"Rozet"}`);
+    root.appendChild(el);
+  });
+}
+$("#btnNick") && ($("#btnNick").onclick=()=>{
+  const v=prompt("Görünen adın:", S.user.nick||""); if(v){ S.user.nick=v.trim().slice(0,20); save(); renderProfileHead(); }
+});
+
+/* ===================== LOVE TEST ===================== */
+const LOVE_QUESTIONS = [
+  {q:"Bir partnerde ilk aradığın şey nedir?", o:[["dürüstlük","comm",2],["maceracılık","adv",2],["sabır","pat",2],["romantizm","rom",2]]},
+  {q:"Tartışma anında tepkin?", o:[["Açıkça konuşup çözmek","comm",2],["Zaman tanıyıp sakinleşmek","pat",2],["Şakaya vurmak","adv",1],["Romantik jestle yumuşatmak","rom",2]]},
+  {q:"Hafta sonu planı?", o:[["Spontane mini kaçamak","adv",2],["Evde film/geyik","rom",1],["Yeni sokak lezzetleri","adv",1],["Birlikte hedef/plan","comm",1]]},
+  {q:"Kıskançlık sana göre…", o:[["Gereksiz, güven esas","comm",2],["Azı karar, çoğu zarar","rom",1],["Asla tolere etmem","pat",1]]},
+  {q:"Sürprizleri…", o:[["Bayılırım!","adv",2],["Küçük notlar yeter","rom",2],["Planlı olmalı","pat",1]]},
+  {q:"Uzun mesafe ilişki?", o:[["Zor ama iletişimle olur","comm",2],["Macera! yeni şehirler","adv",1],["Sabır işidir","pat",2]]},
+  {q:"Mustafa Çıracı için ideal randevu?", o:[["Sahilde gün batımı yürüyüşü","rom",2],["Yeni bir semtte kaybolmak","adv",2],["Kahve+kitap sohbeti","comm",2]]},
+  {q:"Yay burcu olarak en sevmediğin şey?", o:[["Kısıtlanmak","adv",2],["Dürüst olmamak","comm",2],["Aşırı rutin","adv",1]]},
+  {q:"Partnerinin sana en güzel hediyesi…", o:[["Birlikte rota defteri","adv",2],["İçten bir mektup","rom",2],["Sözünde durmak","pat",2]]},
+  {q:"Hediyeleşme dilin?", o:[["Hizmet/yardım","pat",1],["Kaliteli zaman","rom",2],["Onaylayıcı sözler","comm",1]]},
+  {q:"Sosyal ortamda sen…", o:[["İlk tanışan, sohbeti açan","comm",2],["Plan yapan gezgin lider","adv",2],["Sakin gözlemci","pat",1]]},
+  {q:"Bir kırgınlıkta ilk adım…", o:[["Ben atarım, konuşuruz","comm",2],["Zaman veririm","pat",2],["Romantik af dileme","rom",2]]},
+  {q:"Beraber içerik tercihi?", o:[["Belgesel/ilham verici","comm",1],["Seyahat vlogları","adv",2],["Romantik komedi","rom",2]]},
+  {q:"Mustafa Çıracı sabahları…", o:[["Hızlı kahve, hedefe!","adv",1],["Sakin ritüel, müzik","rom",1],["Kısa plan/ajanda","comm",1]]},
+  {q:"En tahammül edemediğin ilişki davranışı?", o:[["Saydam olmayan iletişim","comm",2],["Aşırı drama","pat",1],["Kıskançlık krizleri","rom",1]]},
+  {q:"Birlikte spor?", o:[["Doğa yürüyüşü/koşu","adv",2],["Yoga/nefes","rom",1],["Takım oyunu","comm",1]]},
+  {q:"Özel gün beklentin?", o:[["Sıcak ve samimi kutlama","rom",2],["Yeni bir deneyim","adv",2],["Birlikte karar verelim","comm",1]]},
+  {q:"Mustafa için saklı keyif?", o:[["Gece uzun sohbet","comm",2],["Anlık road-trip planı","adv",2],["Evde sakin mini şenlik","rom",1]]},
+  {q:"Kriz anında partnerinden beklediğin?", o:[["Dürüst ve net olmak","comm",2],["Sakinlik/sabır","pat",2],["El ele atlatmak","rom",2]]},
+  {q:"Uzun vadede ilişki vizyonun?", o:[["Birlikte büyüyen ekip","comm",2],["Dünyayı birlikte keşif","adv",2],["Köklü güven inşası","pat",2]]}
+];
+function openLove(){ $("#loveModal").classList.add("show"); renderLoveQuestions(); }
+function closeLove(){ $("#loveModal").classList.remove("show"); }
+$("#btnLove").onclick=openLove;
+$("#loveClose").onclick=closeLove;
+
+function renderLoveQuestions(){
+  const root = $("#loveQuestions"); root.innerHTML="";
+  LOVE_QUESTIONS.forEach((q,idx)=>{
+    const div=document.createElement("div"); div.className="qrow";
+    div.innerHTML = `<b>${idx+1}. ${q.q}</b><div class="opt">${q.o.map((opt,i)=>{
+      return `<label><input type="radio" name="lq${idx}" value="${i}"> ${opt[0]}</label>`;
+    }).join("")}</div>`;
+    root.appendChild(div);
+  });
+  updateLoveProgress();
+  root.addEventListener("change", updateLoveProgress, {once:false});
+}
+function updateLoveProgress(){
+  let answered=0;
+  LOVE_QUESTIONS.forEach((q,idx)=>{
+    if(document.querySelector(`input[name="lq${idx}"]:checked`)) answered++;
+  });
+  $("#loveProgress").textContent = answered + "/20";
+}
+function loveScore(){
+  const scores={adv:0, comm:0, pat:0, rom:0};
+  for(let i=0;i<LOVE_QUESTIONS.length;i++){
+    const sel=document.querySelector(`input[name="lq${i}"]:checked`);
+    if(sel){
+      const o=LOVE_QUESTIONS[i].o[parseInt(sel.value,10)];
+      scores[o[1]] += o[2];
+    }
+  }
+  return scores;
+}
+$("#loveSubmit").onclick=()=>{
+  const answered = Number($("#loveProgress").textContent.split("/")[0]);
+  if(answered<20){ toast("Lütfen tüm soruları cevapla."); return; }
+  const s=loveScore();
+  const arr=Object.entries(s).sort((a,b)=>b[1]-a[1]);
+  const top=arr[0][0];
+  const traitMap={
+    adv:"Maceracı Yay Ruhu",
+    comm:"Dürüst & İletişimci",
+    pat:"Sabırlı Güven İnşacı",
+    rom:"Sıcak Romantik"
+  };
+  const commentMap={
+    adv:"Özgürlük ve keşif senin yakıtın. İlişkide alan ve macera planları seni canlı tutuyor. Partnerinle ortak rota defteri çıkar, spontane mini kaçamaklar ekleyin.",
+    comm:"Netlik ve şeffaflık senin aşk dilin. Zamanında konuşulan her şey sizin için bağ güçlendirici. Haftalık 20 dk 'check-in' ritüeli ekleyin.",
+    pat:"Sakinlik, süreklilik ve güven üzerine kurulu bir bağ arıyorsun. Küçük sözlerin tutulması senin için büyük jest. Ortak uzun vadeli hedef listesi yapın.",
+    rom:"Küçük notlar, mum ışığı ve kalpten jestler… Sıcacık bir bağ inşa ediyorsun. Ortak anı kutuları ve yıldönümü mini ritüelleri deneyin."
+  };
+  const label = traitMap[top];
+  addXP(120); addCur(40,1); addTravel(8);
+  earn("love","Aşk Kâhini");
+  const nick = (S.user?.nick)||"Mustafa";
+  const res = `
+    <b>Sonuç: ${label}</b>
+    <div class="row" style="margin:6px 0">
+      <span class="resBadge">Maceracı:${s.adv}</span>
+      <span class="resBadge">İletişim:${s.comm}</span>
+      <span class="resBadge">Sabır:${s.pat}</span>
+      <span class="resBadge">Romantizm:${s.rom}</span>
+    </div>
+    <div class="divider"></div>
+    <div><b>Yorum:</b> ${commentMap[top]}</div>
+    <div class="divider"></div>
+    <div class="muted">Tebrikler ${nick}! +120 XP • ¥40 • 🌸1 • 🧭8</div>
+  `;
+  $("#loveResult").style.display="";
+  $("#loveResult").innerHTML = res;
+  renderStats();
+};
+
+/* ===================== KOMBİN FLASHCARD (YENİ) ===================== */
+/* ===================== KOMBİN FLASHCARD (GÜNCEL) ===================== */
+/* Esnek dosya adı ve uzantı desteği:
+   - İsim kökleri: image, images, img, photo, resim, pic
+   - Uzantılar: .jpg .jpeg .png .webp .avif (küçük/büyük harf)
+   - images/ klasörü index.html ile aynı dizinde olmalı
+*/
+if(!S.flash) S.flash = {champion:null, picks:0, claimed:false};
+
+const FLASH_TOTAL = 14;
+const FLASH_DIR   = "images";
+const FLASH_BASES = ["image","images","img","photo","resim","pic"];
+const FLASH_EXTS  = [".jpg",".jpeg",".png",".webp",".avif",
+                     ".JPG",".JPEG",".PNG",".WEBP",".AVIF"];
+
+let fQueue = [];      // [{id}]
+let fLeft = null;     // aktif kazanan
+let fRight = null;    // rakip
+let fNext = 0;        // sıradaki index
+
+function flashCreateSmartImgByIndex(idx){
+  const img = new Image();
+  let b = 0, e = 0;
+  function tryNext(){
+    if(b >= FLASH_BASES.length){ return; } // hepsi denendi → yüklenemedi
+    img.src = `${FLASH_DIR}/${FLASH_BASES[b]}${idx}${FLASH_EXTS[e]}`;
+  }
+  img.onerror = () => {
+    e++;
+    if(e >= FLASH_EXTS.length){ e = 0; b++; }
+    tryNext();
+  };
+  tryNext();
+  return img;
+}
+
+function flashStart(reset=false){
+  const champ = $("#flashChampion");
+  if(!champ) return; // sayfa henüz oluşmadıysa
+  champ.style.display="none";
+  $("#flashChampImg").src = "";
+  $("#flashChampName").textContent = "—";
+
+  if(reset || !S.flash?.champion){
+    fQueue = [];
+    for(let i=1;i<=FLASH_TOTAL;i++) fQueue.push({id:i});
+    fLeft = fQueue[0];
+    fRight = fQueue[1];
+    fNext = 2;
+    S.flash = {champion:null,picks:0,claimed:false};
+    save();
+  }
+  flashRenderPair();
+  flashUpdateProgress();
+
+  $("#flashRestart")?.addEventListener("click", ()=>{ flashStart(true); toast("Turnuva sıfırlandı."); });
+  $("#flashClaim")?.addEventListener("click", flashClaim);
+}
+
+function flashRenderPair(){
+  const arena=$("#flashArena"); if(!arena) return;
+  arena.innerHTML="";
+  const a = flashCard(fLeft,"Sol"); arena.appendChild(a);
+  if(fRight){ const b = flashCard(fRight,"Sağ"); arena.appendChild(b); }
+  else flashShowChampion();
+}
+
+function flashCard(item, side){
+  const div=document.createElement("div"); div.className="flash-card";
+  const img = flashCreateSmartImgByIndex(item.id);
+  img.alt = `Kombin ${item.id}`;
+  const lbl=document.createElement("div"); lbl.className="lbl"; lbl.textContent=`${side} • ${item.id}`;
+  div.appendChild(img); div.appendChild(lbl);
+  div.onclick = ()=> flashPick(side==="Sol"?"left":"right");
+  return div;
+}
+
+function flashPick(which){
+  const cards = $("#flashArena").querySelectorAll(".flash-card");
+  if(which==="left"){
+    cards[0]?.classList.add("win"); cards[1]?.classList.add("lose");
+    // fLeft kalır
+  }else{
+    cards[1]?.classList.add("win"); cards[0]?.classList.add("lose");
+    fLeft = fRight;
+  }
+  S.flash.picks++; save();
+  setTimeout(()=>{
+    if(fNext < fQueue.length) fRight = fQueue[fNext++]; else fRight = null;
+    flashRenderPair(); flashUpdateProgress();
+  }, 200);
+}
+
+function flashUpdateProgress(){
+  const total = FLASH_TOTAL-1; // 20 → 19 eşleşme
+  const done  = Math.min(S.flash.picks, total);
+  $("#flashDone").textContent  = done;
+  $("#flashTotal").textContent = total;
+  $("#flashProg").style.width  = ((done/total)*100).toFixed(1) + "%";
+}
+
+function flashShowChampion(){
+  $("#flashArena").innerHTML="";
+  $("#flashChampion").style.display="";
+  const champEl = $("#flashChampImg");
+setSmartSrcForIndex(champEl, fLeft.id);
+  $("#flashChampName").textContent = "image"+fLeft.id;
+  S.flash.champion = fLeft.id; save();
+}
+
+function flashClaim(){
+  if(!S.flash?.champion){ toast("Önce şampiyonu belirle."); return; }
+  if(S.flash.claimed){ toast("Ödül daha önce alındı."); return; }
+  addXP(80); addCur(30,1); addTravel(5);
+  S.flash.claimed = true; save();
+  toast("Ödül alındı! +80 XP • ¥30 • 🌸1 • 🧭5");
+}
+
+
+/* ===================== BOOT ===================== */
+function login(){
+  const today=(new Date()).toISOString().slice(0,10);
+  if(S.user.last!==today){
+    if(!S.user.last) S.user.streak=1; else{
+      const diff=(new Date(today)-new Date(S.user.last))/86400000;
+      S.user.streak = (diff<=2)? S.user.streak+1 : 1;
+    }
+    S.user.last=today; save();
+  }
+}
+function boot(){
+  login(); renderStats(); renderMap(); renderHomeQuests(); renderCollectibles();
+  // eğer açılışta Kombin sekmesi aktif ise:
+  if(document.querySelector('.tab.active')?.dataset.view==="wardrobe"){ flashStart(true); }
+}
+boot();
+</script>
+
+<div id="toast" class="toast"></div>
+</body>
+</html>
